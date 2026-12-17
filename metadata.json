@@ -1,0 +1,6 @@
+{
+  "name": "Blood Bank Management System",
+  "description": "Clinical blood bank management platform for donor screening, validated inventory tracking, blood request fulfillment, and operational analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
