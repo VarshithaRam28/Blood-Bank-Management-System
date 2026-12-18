@@ -1,152 +1,277 @@
 # Blood Bank Management System
 
-A full-stack healthcare web application and DevOps mini-project for managing medically screened blood donors, audited blood inventory, hospital blood requests, availability search, and operational analytics.
+A full-stack healthcare web application and DevOps mini-project designed to manage blood donors, blood inventory, hospital blood requests, blood group availability, and operational analytics.
 
----
+The project demonstrates application development, database management, version control, CI/CD automation, containerization, and cloud deployment configuration.
 
-## 1. Project Folder Structure
+## 1. Project Features
+
+- User registration and authentication
+- Admin and user dashboards
+- Donor registration and management
+- Blood group availability search
+- Blood inventory tracking
+- Blood request submission and management
+- Donation records and inventory transactions
+- Reports and analytics
+- Role-based access control
+- Responsive React user interface
+
+*Note: This is an academic prototype. Real-world donor eligibility and blood transfusion decisions require qualified medical review.*
+
+## 2. Technology Stack
+
+| Component | Technologies |
+|---|---|
+| Frontend | React, TypeScript, Tailwind CSS |
+| Backend | Python, Flask, Gunicorn |
+| Database | MySQL 8.0 |
+| Preview runtime | Node.js, Express, SQLite |
+| Version control | Git, GitHub |
+| CI/CD | GitHub Actions |
+| Containerization | Docker, Docker Compose |
+| Deployment configuration | Render |
+
+## 3. Project Folder Structure
 
 ```text
 .
-├── backend/                     # Python Flask + MySQL REST API & tests
-│   ├── app.py                   # Flask application factory & dashboard routes
-│   ├── auth_utils.py            # Scrypt password hashing, Bearer tokens, RBAC decorators
-│   ├── config.py                # Environment-based MySQL & Flask configuration
-│   ├── db.py                    # MySQL connection pool & atomic transaction helper
-│   ├── requirements.txt         # Python dependencies (Flask, Gunicorn, mysql-connector-python, pytest)
+├── backend/
+│   ├── app.py
+│   ├── auth_utils.py
+│   ├── config.py
+│   ├── db.py
+│   ├── requirements.txt
 │   ├── routes/
-│   │   ├── auth.py              # Registration, login, first-run admin setup, profile, password
-│   │   ├── donors.py            # Donor CRUD, search/filter, medical screening separation
-│   │   ├── inventory.py         # Inventory tracking, validated donations, audit ledger
-│   │   ├── requests.py          # Blood request submission & transaction-safe approval
-│   │   └── reports.py           # Live analytics & monthly donation reporting
+│   │   ├── auth.py
+│   │   ├── donors.py
+│   │   ├── inventory.py
+│   │   ├── requests.py
+│   │   └── reports.py
 │   └── tests/
-│       └── test_app.py          # Pytest unit & RBAC security tests
-├── database/                    # MySQL 8.0 DDL & development seed data
-│   ├── schema.sql               # 6 normalized tables with FKs, constraints, and indexes
-│   └── seed.sql                 # Optional sample donors, inventory, and pending requests
-├── frontend/                    # Lightweight standalone HTML/CSS/JS fallback client
-├── src/                         # Full 11-page responsive React + TypeScript + Tailwind UI
-├── server/ & server.ts          # Node.js Express + SQLite runtime for instant local/cloud preview
-├── .github/workflows/ci-cd.yml  # GitHub Actions CI/CD (test, frontend build, Docker build, Render hook)
-├── Dockerfile                   # Multi-stage production container (UI build + Gunicorn Flask)
-├── docker-compose.yml           # Orchestrates Flask web service + MySQL 8.0 container
-├── render.yaml                  # Render blueprint deployment config
-└── .env.example                 # Environment variable template
+│       └── test_app.py
+├── database/
+│   ├── schema.sql
+│   └── seed.sql
+├── frontend/
+├── src/
+│   ├── components/
+│   ├── pages/
+│   ├── assets/
+│   ├── utils/
+│   ├── api.ts
+│   ├── App.tsx
+│   └── types.ts
+├── server/
+├── server.ts
+├── .github/
+│   └── workflows/
+│       └── ci-cd.yml
+├── Dockerfile
+├── docker-compose.yml
+├── render.yaml
+├── .env.example
+├── package.json
+└── README.md
 ```
 
-> **Note on Preview vs. Production Stack:** In this preview environment (which runs Node.js on port 3000 without a MySQL daemon), the live preview runs via `server.ts` backed by Node's built-in SQLite (`blood_bank_local.db`) using the exact same 6-table relational schema and API contract. For MySQL + Python Flask execution locally, in Docker, or on Render, use the `backend/`, `database/`, and `Dockerfile` configuration below.
+## 4. Database Setup (MySQL)
 
----
+The project uses MySQL 8.0 with six relational tables, including users, donors, blood inventory, donations, blood requests, and inventory transactions.
 
-## 2. Database Setup (MySQL)
+To initialize the database locally:
 
-1. Start MySQL 8.0 locally (or use Docker Compose in Section 4).
-2. Create the database, tables, and initial 8 blood groups (`A+`, `A-`, `B+`, `B-`, `AB+`, `AB-`, `O+`, `O-`):
-   ```bash
-   mysql -u root -p < database/schema.sql
-   ```
-3. *(Optional, development/testing only)* Load sample donors, stock balances, and pending hospital requests:
-   ```bash
-   mysql -u root -p < database/seed.sql
-   ```
-4. Create a dedicated MySQL user and update your `.env` file (copied from `.env.example`):
-   ```sql
-   CREATE USER 'blood_bank_user'@'localhost' IDENTIFIED BY 'your_strong_password';
-   GRANT ALL PRIVILEGES ON blood_bank_db.* TO 'blood_bank_user'@'localhost';
-   FLUSH PRIVILEGES;
-   ```
+```bash
+mysql -u root -p < database/schema.sql
+```
 
----
+Optional sample data for development:
 
-## 3. Running the Flask Application Locally
+```bash
+mysql -u root -p < database/seed.sql
+```
 
-1. Create and activate a Python virtual environment:
-   ```bash
-   python3 -m venv .venv
-   source .venv/bin/activate   # Windows: .venv\Scripts\activate
-   ```
-2. Install Python dependencies:
-   ```bash
-   pip install -r backend/requirements.txt
-   ```
-3. Build the frontend bundle so Flask serves all 11 pages:
-   ```bash
-   npm install
-   npm run build
-   ```
-4. Configure `.env` from `.env.example` with your MySQL credentials (`MYSQL_HOST`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE`, `SECRET_KEY`).
-5. Start the Flask server:
-   ```bash
-   python -m backend.app
-   ```
-   Open `http://localhost:5000`.
-6. Run the automated Flask test suite:
-   ```bash
-   pytest -v backend/tests
-   ```
+Configure your database credentials in the root `.env` file using `.env.example` as a reference.
 
----
+Never commit `.env` or expose database credentials in GitHub.
 
-## 4. Running with Docker & Docker Compose
+## 5. Running the Application
 
-1. Create a `.env` file in the repository root:
-   ```env
-   MYSQL_ROOT_PASSWORD=replace_with_root_password
-   MYSQL_DATABASE=blood_bank_db
-   MYSQL_USER=blood_bank_user
-   MYSQL_PASSWORD=replace_with_db_password
-   SECRET_KEY=replace_with_long_random_hex_secret
-   FLASK_ENV=production
-   ```
-2. Build and start both the MySQL 8.0 database and Flask Gunicorn containers:
-   ```bash
-   docker compose up --build -d
-   ```
-3. Docker automatically initializes `database/schema.sql` on first startup and waits for MySQL healthcheck before launching the Flask app on `http://localhost:5000`.
-4. To load optional development sample data inside the running MySQL container:
-   ```bash
-   docker exec -i blood_bank_mysql mysql -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" blood_bank_db < database/seed.sql
-   ```
+The project supports two execution modes.
 
----
+### A. Node.js Preview Mode
 
-## 5. Pushing to GitHub
+This mode uses Express and SQLite.
 
-1. Initialize Git (if not already initialized) and verify `.env` is ignored:
-   ```bash
-   git init
-   git status
-   ```
-2. Commit your project and push to a new GitHub repository:
-   ```bash
-   git add .
-   git commit -m "Initial Blood Bank Management System with Flask, MySQL, Docker, and CI/CD"
-   git branch -M main
-   git remote add origin https://github.com/<your-username>/blood-bank-management-system.git
-   git push -u origin main
-   ```
+Install dependencies:
 
----
+```bash
+npm install
+```
 
-## 6. Configuring the CI/CD Pipeline (GitHub Actions)
+Start the development server:
 
-The workflow file `.github/workflows/ci-cd.yml` runs automatically on every push and pull request to `main`:
-1. Installs Python 3.11 and dependencies from `backend/requirements.txt`.
-2. Runs `pytest -v backend/tests` to verify password hashing and RBAC protection.
-3. Installs Node dependencies and verifies `npm run lint` and `npm run build`.
-4. Builds the production `Dockerfile` image.
-5. Triggers a Render deployment automatically if you add `RENDER_DEPLOY_HOOK_URL` under **GitHub Repository Settings → Secrets and variables → Actions**.
+```bash
+npm run dev
+```
 
----
+Open:
 
-## 7. Deploying on Render
+```text
+http://localhost:3000
+```
 
-1. Provision a hosted MySQL database (e.g., Aiven, Railway, PlanetScale/RDS, or Render-compatible managed MySQL) and run `database/schema.sql`.
-2. In the Render dashboard, click **New + → Blueprint** (or **Web Service**), connect your GitHub repository, and select **Docker** runtime (`render.yaml` is preconfigured).
-3. Configure the required environment variables in Render's **Environment** tab:
-   - `FLASK_ENV=production`
-   - `SECRET_KEY` (auto-generated via `render.yaml`)
-   - `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD`
-4. Render will build the Dockerfile, verify `/api/health`, and deploy the live service.
-5. On first visit to `/login`, use the **Initial Administrator Setup** form to create your primary Admin account (or configure `ADMIN_PASSCODE` in environment variables).
+### B. Flask + MySQL Mode
+
+Create a Python virtual environment:
+
+**Windows PowerShell:**
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+Install backend dependencies:
+
+```powershell
+pip install -r backend/requirements.txt
+```
+
+Install frontend dependencies and build the React application:
+
+```powershell
+npm install
+npm run build
+```
+
+Configure `.env` with the required MySQL and Flask environment variables.
+
+Start Flask:
+
+```powershell
+python -m backend.app
+```
+
+Open:
+
+```text
+http://localhost:5000
+```
+
+Run backend tests:
+
+```powershell
+pytest -v backend/tests
+```
+
+## 6. Docker and Docker Compose
+
+Docker Compose runs the Flask application and MySQL database in separate containers.
+
+Configure the required environment variables in `.env`:
+
+```env
+MYSQL_ROOT_PASSWORD=your_root_password
+MYSQL_DATABASE=blood_bank_db
+MYSQL_USER=blood_bank_user
+MYSQL_PASSWORD=your_database_password
+SECRET_KEY=your_long_random_secret
+FLASK_ENV=production
+```
+
+Build and start the containers:
+
+```powershell
+docker compose up --build -d
+```
+
+Check running containers:
+
+```powershell
+docker compose ps
+```
+
+Access the application:
+
+```text
+http://localhost:5000
+```
+
+Stop the containers:
+
+```powershell
+docker compose down
+```
+
+The MySQL data is persisted using a Docker volume.
+
+## 7. Git and GitHub
+
+The project source code is maintained using Git and hosted on GitHub.
+
+Repository:
+
+[Blood Bank Management System](https://github.com/VarshithaRam28/Blood-Bank-Management-System)
+
+To commit future changes:
+
+```bash
+git add .
+git commit -m "Update project"
+git push origin main
+```
+
+## 8. CI/CD Pipeline Using GitHub Actions
+
+The CI/CD workflow is configured in:
+
+```text
+.github/workflows/ci-cd.yml
+```
+
+The workflow automates the following tasks:
+
+1. Installs Python dependencies.
+2. Runs backend tests using pytest.
+3. Installs Node.js dependencies.
+4. Performs TypeScript checks using `npm run lint`.
+5. Builds the React frontend using `npm run build`.
+6. Builds the Docker image.
+7. Supports triggering Render deployment through a configured deployment hook.
+
+The workflow runs automatically when the configured GitHub events occur.
+
+A successful GitHub Actions run confirms that the configured pipeline checks have passed.
+
+## 9. Deployment on Render
+
+The project includes a `render.yaml` Blueprint configuration.
+
+Deployment steps:
+
+1. Create an external hosted MySQL database.
+2. Execute `database/schema.sql` against that database.
+3. Open the Render Dashboard.
+4. Select **New + → Blueprint**.
+5. Connect the GitHub repository.
+6. Allow Render to read the `render.yaml` configuration.
+7. Configure the required MySQL environment variables:
+   - `MYSQL_HOST`
+   - `MYSQL_PORT`
+   - `MYSQL_DATABASE`
+   - `MYSQL_USER`
+   - `MYSQL_PASSWORD`
+8. Deploy the application and verify the health-check endpoint.
+
+The `SECRET_KEY` is configured for automatic generation through the Render Blueprint.
+
+A successful deployment should make the application accessible through its Render URL.
+
+**Note:** The Render web service and external MySQL database are separate services. Database hosting and connectivity must be configured independently.
+
+## 10. Conclusion
+
+The Blood Bank Management System demonstrates how full-stack application development can be integrated with DevOps practices.
+
+By combining React, Flask, MySQL, GitHub Actions, Docker, and Render deployment configuration, the project demonstrates source code management, automated testing, containerization, and deployment workflows.
